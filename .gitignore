@@ -1,0 +1,26 @@
+# .NET build outputs
+**/bin/
+**/obj/
+*.db
+*.db-shm
+*.db-wal
+
+# Node / React
+client-app/node_modules/
+client-app/dist/
+
+# Visual Studio / Rider
+.vs/
+*.user
+*.suo
+.idea/
+
+# Rider
+.idea/
+
+# macOS
+.DS_Store
+
+# Environment files
+.env
+.env.local
