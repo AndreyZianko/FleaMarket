@@ -12,9 +12,13 @@ namespace FleaMarket.Api.Controllers;
 public class ListingsController : ControllerBase
 {
     private readonly IListingRepository _listingRepository;
+    private readonly IFavoriteRepository _favoriteRepository;
 
-    public ListingsController(IListingRepository listingRepository) =>
+    public ListingsController(IListingRepository listingRepository, IFavoriteRepository favoriteRepository)
+    {
         _listingRepository = listingRepository;
+        _favoriteRepository = favoriteRepository;
+    }
 
     [HttpGet]
     public async Task<ActionResult<PagedResponse<ListingResponse>>> GetAll(
@@ -115,6 +119,33 @@ public class ListingsController : ControllerBase
         if (listing.SellerId != GetUserId()) return Forbid();
 
         await _listingRepository.DeleteAsync(id);
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpPost("{id:guid}/favorite")]
+    public async Task<IActionResult> AddFavorite(Guid id)
+    {
+        var listing = await _listingRepository.GetByIdAsync(id);
+        if (listing == null) return NotFound();
+
+        var userId = GetUserId();
+        if (await _favoriteRepository.ExistsAsync(userId, id))
+            return Conflict(new { message = "Объявление уже в избранном." });
+
+        await _favoriteRepository.AddAsync(userId, id);
+        return Ok();
+    }
+
+    [Authorize]
+    [HttpDelete("{id:guid}/favorite")]
+    public async Task<IActionResult> RemoveFavorite(Guid id)
+    {
+        var userId = GetUserId();
+        if (!await _favoriteRepository.ExistsAsync(userId, id))
+            return NotFound();
+
+        await _favoriteRepository.RemoveAsync(userId, id);
         return NoContent();
     }
 

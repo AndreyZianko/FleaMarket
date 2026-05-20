@@ -90,6 +90,24 @@ namespace FleaMarket.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FleaMarket.Core.Entities.Favorite", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "ListingId");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("Favorites");
+                });
+
             modelBuilder.Entity("FleaMarket.Core.Entities.Listing", b =>
                 {
                     b.Property<Guid>("Id")
@@ -261,6 +279,25 @@ namespace FleaMarket.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("ParentCategory");
+                });
+
+            modelBuilder.Entity("FleaMarket.Core.Entities.Favorite", b =>
+                {
+                    b.HasOne("FleaMarket.Core.Entities.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FleaMarket.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FleaMarket.Core.Entities.Listing", b =>
